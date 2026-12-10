@@ -1,3 +1,4 @@
+
 package com.weedtracker.app;
 
 import android.app.Activity;
@@ -40,25 +41,42 @@ public class NfcReceiverActivity extends Activity {
         Tag tag = intent.getParcelableExtra(NfcAdapter.EXTRA_TAG);
         if (tag == null) return;
 
+        StringBuilder uid = new StringBuilder();
+        for (byte b : tag.getId()) {
+            uid.append(String.format("%02X", b & 0xFF));
+        }
+
+        String currentUid = uid.toString();
+
         SharedPreferences prefs =
             getSharedPreferences("WEED_TRACKER", MODE_PRIVATE);
+
+        // Associazione della prima schedina
+        String associatedUid = prefs.getString("associated_uid", "");
+
+        if (associatedUid.isEmpty()) {
+            boolean associated = prefs.edit()
+                .putString("associated_uid", currentUid)
+                .commit();
+
+            if (!associated) return;
+
+        } else if (!associatedUid.equals(currentUid)) {
+            // Schedina diversa: non registrare
+            return;
+        }
 
         long now = System.currentTimeMillis();
         long last = prefs.getLong("last_event_time", 0);
 
         if (now - last < 3000) return;
 
-        StringBuilder uid = new StringBuilder();
-        for (byte b : tag.getId()) {
-            uid.append(String.format("%02X", b & 0xFF));
-        }
-
         JSONArray events;
         try {
             events = new JSONArray(prefs.getString("events", "[]"));
 
             JSONObject event = new JSONObject();
-            event.put("uid", uid.toString());
+            event.put("uid", currentUid);
             event.put("timestamp", now);
             events.put(event);
 

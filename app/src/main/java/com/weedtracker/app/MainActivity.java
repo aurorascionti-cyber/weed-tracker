@@ -136,6 +136,25 @@ public class MainActivity extends Activity {
             uid.append(String.format("%02X", b & 0xFF));
         }
 
+        String currentUid = uid.toString();
+
+String associatedUid = prefs.getString("associated_uid", "");
+
+if (associatedUid.isEmpty()) {
+    boolean associated = prefs.edit()
+        .putString("associated_uid", currentUid)
+        .commit();
+
+    if (!associated) {
+        status.setText("Errore di associazione");
+        return;
+    }
+
+} else if (!associatedUid.equals(currentUid)) {
+    status.setText("Schedina non associata a questo dispositivo");
+    return;
+}
+
         long now = System.currentTimeMillis();
 
         long last = prefs.getLong("last_event_time", 0);
