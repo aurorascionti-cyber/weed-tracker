@@ -69,7 +69,7 @@ public class NfcEventRegistrar {
         }
     }
 
-    private JSONArray getEvents(Context context) {
+    private static JSONArray getEvents(Context context) {
         try {
             String encrypted =
                 context.getSharedPreferences("WEED_TRACKER", Context.MODE_PRIVATE)
