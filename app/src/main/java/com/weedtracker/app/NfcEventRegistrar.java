@@ -23,11 +23,7 @@ public class NfcEventRegistrar {
             return Result.ERROR;
         }
 
-        String currentUid = uid
-            .replace(":", "")
-            .replace("-", "")
-            .replace(" ", "")
-            .toUpperCase(Locale.ROOT);
+        String currentUid = normalizeUid(uid);
 
         SharedPreferences prefs =
             context.getSharedPreferences("WEED_TRACKER", Context.MODE_PRIVATE);
@@ -52,16 +48,17 @@ public class NfcEventRegistrar {
         }
 
         try {
-            JSONArray events =
-                new JSONArray(prefs.getString("events", "[]"));
+            JSONArray events = getEvents(context);
 
             JSONObject event = new JSONObject();
             event.put("uid", currentUid);
             event.put("timestamp", now);
             events.put(event);
 
+            String encrypted = new CryptoHelper(context).encrypt(events.toString());
+
             boolean saved = prefs.edit()
-                .putString("events", events.toString())
+                .putString("events", encrypted)
                 .putLong("last_event_time", now)
                 .commit();
 
@@ -70,5 +67,28 @@ public class NfcEventRegistrar {
         } catch (Exception e) {
             return Result.ERROR;
         }
+    }
+
+    private JSONArray getEvents(Context context) {
+        try {
+            String encrypted =
+                context.getSharedPreferences("WEED_TRACKER", Context.MODE_PRIVATE)
+                    .getString("events", "[]");
+            String json = new CryptoHelper(context).decrypt(encrypted);
+            return new JSONArray(json);
+        } catch (Exception e) {
+            return new JSONArray();
+        }
+    }
+
+    static String normalizeUid(String uid) {
+        if (uid == null) {
+            return null;
+        }
+        return uid
+            .replace(":", "")
+            .replace("-", "")
+            .replace(" ", "")
+            .toUpperCase(Locale.ROOT);
     }
 }

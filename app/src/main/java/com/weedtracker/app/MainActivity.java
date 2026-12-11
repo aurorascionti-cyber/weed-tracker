@@ -28,6 +28,7 @@ import java.util.TreeMap;
 public class MainActivity extends Activity {
 
     private SharedPreferences prefs;
+    private CryptoHelper crypto;
     private LinearLayout history;
     private TextView counter;
     private TextView status;
@@ -41,6 +42,7 @@ public class MainActivity extends Activity {
         chiediPermessoNotifiche();
 
         prefs = getSharedPreferences("WEED_TRACKER", MODE_PRIVATE);
+        crypto = new CryptoHelper(this);
 
         createScreen();
         refreshScreen();
@@ -259,7 +261,8 @@ if (associatedUid.isEmpty()) {
 
     private JSONArray getEvents() {
         try {
-            return new JSONArray(prefs.getString("events", "[]"));
+            String json = crypto.decrypt(prefs.getString("events", "[]"));
+            return new JSONArray(json);
         } catch (Exception e) {
             return new JSONArray();
         }
@@ -268,9 +271,8 @@ if (associatedUid.isEmpty()) {
 
 private JSONArray getPurchases() {
     try {
-        return new JSONArray(
-            prefs.getString("purchases", "[]")
-        );
+        String json = crypto.decrypt(prefs.getString("purchases", "[]"));
+        return new JSONArray(json);
     } catch (Exception e) {
         return new JSONArray();
     }
@@ -286,8 +288,9 @@ private void registerPurchase() {
 
         purchases.put(purchase);
 
+        String encrypted = crypto.encrypt(purchases.toString());
         boolean saved = prefs.edit()
-            .putString("purchases", purchases.toString())
+            .putString("purchases", encrypted)
             .commit();
 
         if (saved) {
@@ -461,7 +464,7 @@ private void refreshPurchaseHistory() {
         }
 
         prefs.edit()
-            .putString("events", events.toString())
+            .putString("events", crypto.encrypt(events.toString()))
             .putLong("last_event_time", lastTimestamp)
             .commit();
 
