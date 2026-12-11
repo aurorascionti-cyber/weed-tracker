@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<opentag protocol="org.opentag" version="1">
+    <application
+        id="com.weedtracker.app"
+        name="Weed Tracker"
+        version="1.0"/>
+    <actions>
+        <action
+            id="register_nfc_event"
+            name="Registra evento NFC"
+            description="Registra un'attivazione del tag NFC in Weed Tracker"/>
+    </actions>
+</opentag>

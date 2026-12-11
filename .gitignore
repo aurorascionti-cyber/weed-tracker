@@ -10,3 +10,4 @@ local.properties
 *.keystore
 keystore/
 keystore.properties
+keystore.properties
