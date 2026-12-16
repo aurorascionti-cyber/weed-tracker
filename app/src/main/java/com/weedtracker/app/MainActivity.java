@@ -34,6 +34,11 @@ public class MainActivity extends Activity {
     private TextView status;
     private LinearLayout purchaseHistory;
     private LinearLayout dailyHistory;
+    private LinearLayout[] pages = new LinearLayout[4];
+private LinearLayout content;
+private LinearLayout bottomMenu;
+private TextView[] navItems = new TextView[4];
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -68,6 +73,39 @@ public class MainActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(28, 40, 28, 24);
         root.setBackgroundColor(Color.rgb(20, 29, 24));
+        content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+
+        root.addView(content, new LinearLayout.LayoutParams(
+         -1, 0, 1
+        ));
+        pages[0] = new LinearLayout(this);
+        pages[0].setOrientation(LinearLayout.VERTICAL);
+
+        content.addView(pages[0], new LinearLayout.LayoutParams(
+            -1, -1
+        ));
+        pages[1] = new LinearLayout(this);
+        pages[1].setOrientation(LinearLayout.VERTICAL);
+        pages[1].setVisibility(android.view.View.GONE);
+
+        content.addView(pages[1], new LinearLayout.LayoutParams(
+            -1, -1
+        ));
+        pages[2] = new LinearLayout(this);
+        pages[2].setOrientation(LinearLayout.VERTICAL);
+        pages[2].setVisibility(android.view.View.GONE);
+
+        content.addView(pages[2], new LinearLayout.LayoutParams(
+           -1, -1
+        ));
+        pages[3] = new LinearLayout(this);
+        pages[3].setOrientation(LinearLayout.VERTICAL);
+        pages[3].setVisibility(android.view.View.GONE);
+
+        content.addView(pages[3], new LinearLayout.LayoutParams(
+          -1, -1
+        ));
 
         TextView title = new TextView(this);
         title.setText("KONTAKANNE");
@@ -89,9 +127,9 @@ LinearLayout.LayoutParams mascotParams =
 mascotParams.gravity = Gravity.CENTER;
 mascotParams.bottomMargin = 5;
 
-root.addView(mascot, mascotParams);
+pages[0].addView(mascot, mascotParams);
 
-        root.addView(title);
+pages[0].addView(title);
 
         TextView label = new TextView(this);
         label.setText("CANNONI DI OGGI");
@@ -101,14 +139,14 @@ root.addView(mascot, mascotParams);
         label.setTypeface(permanentMarkerFont);
         label.setGravity(Gravity.CENTER);
         label.setPadding(0, 40, 0, 5);
-        root.addView(label);
+        pages[0].addView(label);
 
         counter = new TextView(this);
         counter.setTextSize(76);
         counter.setTextColor(Color.rgb(126, 207, 142));
         counter.setTypeface(null, Typeface.BOLD);
         counter.setGravity(Gravity.CENTER);
-        root.addView(counter);
+        pages[0].addView(counter);
 
         status = new TextView(this);
         status.setText("Avvicina il telefono alla schedina NFC, se vuoi tenere traccia di quanto sei tossico!");
@@ -118,8 +156,7 @@ root.addView(mascot, mascotParams);
         status.setTypeface(comicNeueFont);
         status.setGravity(Gravity.CENTER);
         status.setPadding(0, 10, 0, 30);
-        root.addView(status);
-
+        pages[0].addView(status);
 
         Button purchaseButton = new Button(this);
         purchaseButton.setText("SEGNATI CHE HAI CHIAMATO AL BRASILIANO!");
@@ -136,16 +173,16 @@ purchaseHistoryTitle.setTextColor(Color.GREEN);
 purchaseHistoryTitle.setTextSize(17);
 purchaseHistoryTitle.setTypeface(permanentMarkerFont);
 purchaseHistoryTitle.setPadding(0, 20, 0, 10);
-root.addView(purchaseHistoryTitle);
+pages[1].addView(purchaseHistoryTitle);
 
 purchaseHistory = new LinearLayout(this);
 purchaseHistory.setOrientation(LinearLayout.VERTICAL);
 purchaseHistory.setTag("purchase_history");
 
-root.addView(purchaseHistory);
+pages[1].addView(purchaseHistory);
 
 
-root.addView(purchaseButton);
+pages[1].addView(purchaseButton);
 
 TextView dailyTitle = new TextView(this);
 dailyTitle.setText("CANNONI FATTI AL GIORNO");
@@ -153,11 +190,11 @@ dailyTitle.setTextColor(Color.GREEN);
 dailyTitle.setTextSize(17);
 dailyTitle.setTypeface(permanentMarkerFont);
 dailyTitle.setPadding(0, 20, 0, 10);
-root.addView(dailyTitle);
+pages[2].addView(dailyTitle);
 
 dailyHistory = new LinearLayout(this);
 dailyHistory.setOrientation(LinearLayout.VERTICAL);
-root.addView(dailyHistory);
+pages[2].addView(dailyHistory);
 
         TextView historyTitle = new TextView(this);
         historyTitle.setText("GIORNOPERGIORNO");
@@ -165,7 +202,7 @@ root.addView(dailyHistory);
         historyTitle.setTextSize(17);
         historyTitle.setTypeface(permanentMarkerFont);
         historyTitle.setPadding(0, 15, 0, 12);
-        root.addView(historyTitle);
+        pages[3].addView(historyTitle);
 
         ScrollView scroll = new ScrollView(this);
 
@@ -174,7 +211,7 @@ root.addView(dailyHistory);
 
         scroll.addView(history);
 
-        root.addView(scroll, new LinearLayout.LayoutParams(
+        pages[3].addView(scroll, new LinearLayout.LayoutParams(
             -1, 0, 1
         ));
 
@@ -183,10 +220,79 @@ root.addView(dailyHistory);
         undo.setTypeface(comicNeueFont);
         undo.setOnClickListener(v -> undoLastEvent());
 
-        root.addView(undo);
+        pages[0].addView(undo);
+
+
+        bottomMenu = new LinearLayout(this);
+bottomMenu.setOrientation(LinearLayout.HORIZONTAL);
+bottomMenu.setGravity(Gravity.CENTER);
+bottomMenu.setBackgroundColor(Color.GREEN);
+
+/* String[] labels = {
+    "HOME",
+    "ACQUISTI",
+    "GIORNI",
+    "STORICO"
+}; */
+
+int[] icons = {
+    R.drawable.ic_home,
+    R.drawable.ic_acquisti,
+    R.drawable.ic_giorni,
+    R.drawable.ic_storico
+};
+
+for (int i = 0; i < 4; i++) {
+    final int index = i;
+
+    LinearLayout item = new LinearLayout(this);
+    item.setOrientation(LinearLayout.VERTICAL);
+    item.setGravity(Gravity.CENTER);
+
+    ImageView icon = new ImageView(this);
+    icon.setImageResource(icons[i]);
+    icon.setScaleType(ImageView.ScaleType.FIT_XY);
+
+    LinearLayout.LayoutParams iconParams =
+    new LinearLayout.LayoutParams(
+        -1, -1
+    );
+
+//iconParams.setMargins(3, 2, 3, 0);
+item.addView(icon, iconParams);
+
+    // navItems[i] = new TextView(this);
+    // navItems[i].setText(labels[i]);
+    // navItems[i].setTextColor(Color.LTGRAY);
+    // navItems[i].setTextSize(12);
+    // navItems[i].setGravity(Gravity.CENTER);
+
+    // item.addView(navItems[i]);
+
+    bottomMenu.addView(item,
+        new LinearLayout.LayoutParams(0, -1, 1));
+
+    item.setOnClickListener(v -> showSection(index));
+}
+
+    root.addView(bottomMenu, new LinearLayout.LayoutParams(
+    -1, 250
+    ));
+
+    showSection(0);
 
         setContentView(root);
     }
+
+   private void showSection(int selected) {
+    for (int i = 0; i < 4; i++) {
+        pages[i].setVisibility(
+            i == selected
+                ? android.view.View.VISIBLE
+                : android.view.View.GONE
+        );
+    }
+}
 
     private void handleNfcIntent(Intent intent) {
 
